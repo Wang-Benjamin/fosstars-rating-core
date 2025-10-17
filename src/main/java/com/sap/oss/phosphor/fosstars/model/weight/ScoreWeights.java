@@ -14,6 +14,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -32,8 +33,9 @@ public class ScoreWeights implements Tunable {
 
   /**
    * Maps a score type to its weight.
+   * Uses LinkedHashMap to ensure deterministic iteration order for parameter tuning.
    */
-  private final Map<Class<? extends Score>, Weight> values;
+  private final LinkedHashMap<Class<? extends Score>, Weight> values;
 
   /**
    * Creates an empty collection of weights.
@@ -52,7 +54,7 @@ public class ScoreWeights implements Tunable {
    */
   public static ScoreWeights createFor(Score... scores) {
     Objects.requireNonNull(scores, "Scores can't be null!");
-    Map<Class<? extends Score>, Weight> values = new HashMap<>();
+    LinkedHashMap<Class<? extends Score>, Weight> values = new LinkedHashMap<>();
     for (Score score : scores) {
       values.put(score.getClass(), new MutableWeight(DEFAULT_WEIGHT));
     }
@@ -78,7 +80,7 @@ public class ScoreWeights implements Tunable {
   @JsonCreator
   public ScoreWeights(@JsonProperty("values") Map<Class<? extends Score>, Weight> values) {
     Objects.requireNonNull(values, "Weights can't be null!");
-    this.values = new HashMap<>(values);
+    this.values = new LinkedHashMap<>(values);
   }
 
   /**
@@ -157,7 +159,7 @@ public class ScoreWeights implements Tunable {
    */
   @JsonGetter("values")
   private Map<Class<?>, Weight> values() {
-    return new HashMap<>(values);
+    return new LinkedHashMap<>(values);
   }
 
   @Override

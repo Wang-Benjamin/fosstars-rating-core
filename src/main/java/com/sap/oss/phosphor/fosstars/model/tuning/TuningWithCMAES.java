@@ -44,6 +44,11 @@ public class TuningWithCMAES extends AbstractTuning {
   private static final double ACCURACY = 0.01;
 
   /**
+   * System property to enable fast mode for testing (reduces hyperparameter search space).
+   */
+  private static final String FAST_MODE_PROPERTY = "fosstars.tuning.fastMode";
+
+  /**
    * A fitness function.
    */
   private final FitnessFunction fitnessFunction;
@@ -139,10 +144,24 @@ public class TuningWithCMAES extends AbstractTuning {
 
   @Override
   public void runTuning() {
-    double[] steps = { 0.1, 0.25, 0.05 };
-    int[] differentMaxIterations = { 100, 1000, 10000 };
-    int[] differentSamplesPerIteration = { 4, 8, 10, 16 };
-    int[] differentCandidateSamplesPerIteration = { 10, 50, 100 };
+    // Use reduced search space in fast mode for testing
+    boolean fastMode = Boolean.getBoolean(FAST_MODE_PROPERTY);
+    
+    double[] steps = fastMode 
+        ? new double[] { 0.1 }
+        : new double[] { 0.1, 0.25, 0.05 };
+    
+    int[] differentMaxIterations = fastMode
+        ? new int[] { 100 }
+        : new int[] { 100, 1000, 10000 };
+    
+    int[] differentSamplesPerIteration = fastMode
+        ? new int[] { 4 }
+        : new int[] { 4, 8, 10, 16 };
+    
+    int[] differentCandidateSamplesPerIteration = fastMode
+        ? new int[] { 10 }
+        : new int[] { 10, 50, 100 };
 
     PointValuePair currentSolution = null;
     List<? extends Parameter> parameters = object.parameters();

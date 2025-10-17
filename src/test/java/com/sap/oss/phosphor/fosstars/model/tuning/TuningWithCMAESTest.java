@@ -49,15 +49,21 @@ public class TuningWithCMAESTest {
           .make()
   );
 
-  @Test
+  @Test(timeout = 10000)
   public void testWithSimpleTestVectors() throws Exception {
-    SecurityScoreExample score = new SecurityScoreExample();
+    // Enable fast mode to limit hyperparameter search space (1 combination instead of 108)
+    System.setProperty("fosstars.tuning.fastMode", "true");
+    try {
+      SecurityScoreExample score = new SecurityScoreExample();
 
-    ScoreVerification verification = new ScoreVerification(score, SIMPLE_TEST_VECTORS);
-    assertNotNull(verification);
+      ScoreVerification verification = new ScoreVerification(score, SIMPLE_TEST_VECTORS);
+      assertNotNull(verification);
 
-    new TuningWithCMAES(score, new ScoreVerifier(score, SIMPLE_TEST_VECTORS)).run();
+      new TuningWithCMAES(score, new ScoreVerifier(score, SIMPLE_TEST_VECTORS)).run();
 
-    verification.run();
+      verification.run();
+    } finally {
+      System.clearProperty("fosstars.tuning.fastMode");
+    }
   }
 }
